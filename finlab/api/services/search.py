@@ -24,21 +24,23 @@ class SearchService:
         return {"must": must_conditions}
 
     def search(
-        self, query: str, limit: int = 3, filter: Optional[Dict[str, Any]] = None
+        self, query: str, limit: int = 3, ticker: str | None = None
     ):
         query_dense, query_sparse, query_colbert = self.embedding_service.embed_query(
             query
         )
 
-        query_filter = self._build_qdrant_filter(filter)
+        query_filter = self._build_qdrant_filter(
+            {"ticker": ticker.strip().upper()} if ticker else None
+        )
 
         results = self.qdrant.query_points(
             collection_name=self.collection_name,
             prefetch=[
                 {
                     "prefetch": [
-                        {"query": query_dense, "using": "dense", "limit": 20},
-                        {"query": query_sparse, "using": "sparse", "limit": 20},
+                        {"query": query_dense, "using": "dense", "limit": 20, "filter": query_filter},
+                        {"query": query_sparse, "using": "sparse", "limit": 20, "filter": query_filter},
                     ],
                     "query": models.FusionQuery(fusion=models.Fusion.RRF),
                     "limit": 15,

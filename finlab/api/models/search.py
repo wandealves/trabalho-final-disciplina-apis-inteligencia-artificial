@@ -1,12 +1,12 @@
-from typing import Any, Dict, List, Optional
+from typing import List
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class SearchRequest(BaseModel):
     query: str
     limit: int = 3
-    #filter: Optional[Dict[str, Any]] = None
+    ticker: str | None = Field(default=None, description="Restringe a busca a uma empresa, ex.: AAPL")
 
 
 class SearchResult(BaseModel):
