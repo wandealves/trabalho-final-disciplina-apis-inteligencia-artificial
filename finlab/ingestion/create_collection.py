@@ -1,4 +1,5 @@
 import os
+import sys
 
 from dotenv import load_dotenv
 from qdrant_client import QdrantClient, models
@@ -14,6 +15,10 @@ qdrant = QdrantClient(
 
 # Deleta a collection
 # qdrant.delete_collection(COLLECTION_NAME)
+
+if qdrant.collection_exists(COLLECTION_NAME):
+    print(f"A collection '{COLLECTION_NAME}' já existe.")
+    sys.exit()
 
 qdrant.create_collection(
     collection_name=COLLECTION_NAME,
