@@ -50,6 +50,9 @@ class SearchService:
             query_filter=query_filter,
         )
 
+        if not results.points:
+            return SearchResponse(results=[])
+
         max_score = max(result.score for result in results.points)
 
         search_results = [

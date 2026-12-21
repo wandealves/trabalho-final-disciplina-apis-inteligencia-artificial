@@ -1,4 +1,4 @@
-from config.prompts import RAG_PROMPT
+from config.prompts import NO_RESULTS_ANSWER, RAG_PROMPT
 from config.settings import settings
 from groq import Groq
 from models.rag import RagResponse
@@ -13,6 +13,10 @@ class RagService:
 
     def generate_answer(self, query: str, limit: int = 3):
         search_results = self.search_service.search(query, limit)
+        if not search_results.results:
+            # Sem contexto, o modelo responderia por conta própria, sem base nos documentos.
+            return RagResponse(query=query, answer=NO_RESULTS_ANSWER, metadata=[])
+
         context = "\n\n".join(result.text for result in search_results.results)
         prompt = RAG_PROMPT.format(context=context, query=query)
 
