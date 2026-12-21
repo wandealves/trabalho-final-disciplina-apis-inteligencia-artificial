@@ -40,7 +40,7 @@ tools = [
 input_list = [{"role": "user", "content": "what are AAPL main financial risks?"}]
 
 response = client.responses.create(
-    model="meta-llama/llama-4-scout-17b-16e-instruct",
+    model="openai/gpt-oss-120b",
     tools=tools,
     input=input_list,
 )
@@ -61,7 +61,7 @@ for item in response.output:
         )
 
 final_response = client.responses.create(
-    model="meta-llama/llama-4-scout-17b-16e-instruct",
+    model="openai/gpt-oss-120b",
     instructions="Responda á pergunta do usuário usando as informações retornadas pela busca.",
     tools=tools,
     input=input_list,

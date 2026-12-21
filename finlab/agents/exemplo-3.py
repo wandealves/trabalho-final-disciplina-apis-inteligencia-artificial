@@ -43,7 +43,7 @@ tools = [
 input_list = [{"role": "user", "content": "Qual o preço da ação da Apple?"}]
 
 response = client.responses.create(
-    model="meta-llama/llama-4-scout-17b-16e-instruct",
+    model="openai/gpt-oss-120b",
     tools=tools,
     input=input_list,
 )
@@ -65,7 +65,7 @@ for item in response.output:
 # print(input_list[1]["output"])
 
 final_response = client.responses.create(
-    model="meta-llama/llama-4-scout-17b-16e-instruct",
+    model="openai/gpt-oss-120b",
     instructions="Responda com uma análise baseada nos dados retornados pela função.",
     tools=tools,
     input=input_list,
