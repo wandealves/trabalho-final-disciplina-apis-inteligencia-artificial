@@ -11,7 +11,11 @@ from app.database import Banco
 from app.dependencies import obter_agente, obter_banco, obter_settings
 from app.errors import BancoIndisponivel
 from app.schemas import (
-    ConsultaRequest, ConsultaResponse, ErroResponse, EsquemaResponse, HealthResponse,
+    ConsultaRequest,
+    ConsultaResponse,
+    ErroResponse,
+    EsquemaResponse,
+    HealthResponse,
 )
 
 router = APIRouter()
