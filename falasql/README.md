@@ -1,8 +1,16 @@
 # FalaSQL
 
-Serviço 1 do trabalho final: **Text-to-SQL**. Você pergunta em português; o agente gera a consulta SQL, valida, executa no banco e explica o resultado.
+**Text-to-SQL**. Você pergunta em português; o agente gera a consulta SQL, valida, executa no banco e explica o resultado.
 
-Feito com LangGraph e FastAPI, a partir do notebook `main_groq.ipynb` do projeto `lang_graph_texto_para_query`, que tem como referência a [Scoras Academy](https://github.com/Scoras-Academy).
+O projeto utiliza linguagem natural para acionar agentes de IA que interpretam a solicitação, elaboram a consulta SQL, validam sua segurança e correção e, após a aprovação, executam a consulta no banco de dados. Em seguida, os agentes processam os resultados e retornam as informações ao usuário em linguagem natural.
+
+A aplicação utiliza um banco de dados SQLite com as seguintes tabelas:
+
+- `produtos`
+- `filiais`
+- `clientes`
+- `pedidos`
+- `itens_pedido`
 
 ## Como executar
 
@@ -23,7 +31,31 @@ O banco de demonstração é criado na primeira inicialização. A documentaçã
 
 > Com Groq, a pergunta, o esquema e as linhas do resultado são enviados à Groq. Com Ollama, nada sai da máquina.
 
+## Docker
+
+Com o `.env` preenchido:
+
+```bash
+docker compose up -d --build
+```
+
+A API fica em <http://localhost:8001/docs>, acessível só desta máquina. Para usar outra porta: `FALASQL_PORTA=9000 docker compose up -d`.
+
+| Ação | Comando |
+|---|---|
+| Ver os logs | `docker compose logs -f` |
+| Recriar o banco com datas atuais | `docker compose exec falasql python -m app.seed --recriar` |
+| Parar, mantendo o banco | `docker compose down` |
+| Parar e apagar o banco | `docker compose down -v` |
+
+O banco fica no volume `dados`, separado do `falasql.db` local.
+
+**Ollama com Docker:** o contêiner acessa o Ollama da máquina por `host.docker.internal`. No Linux, o Ollama só aceita conexões locais por padrão; para o contêiner alcançá-lo, inicie-o com `OLLAMA_HOST=0.0.0.0`. Isso também o expõe à rede, então proteja a porta 11434 com firewall.
+
 ## Uso
+
+Os exemplos usam a porta 8000; com Docker, troque por 8001.
+
 
 ```bash
 curl -X POST http://localhost:8000/api/v1/consultas \
