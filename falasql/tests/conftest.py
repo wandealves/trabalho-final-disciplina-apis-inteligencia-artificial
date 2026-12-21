@@ -2,9 +2,9 @@ from datetime import date
 
 import pytest
 
-from app.agent import AvaliacaoQA, Interpretacao
-from app.database import Banco
-from app.seed import criar_banco
+from app.agent.agent import AvaliacaoQA, Interpretacao
+from app.agent.seed import criar_banco
+from app.repository.database import Banco
 
 HOJE = date(2026, 12, 21)
 

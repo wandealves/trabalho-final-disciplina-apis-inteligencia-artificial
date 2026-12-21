@@ -1,13 +1,14 @@
 import httpx
 import pytest
-from fastapi.testclient import TestClient
-
-from app import dependencies as deps, main
-from app.agent import AgenteSQL, Interpretacao
+from app import dependencies as deps
+from app import main
 from app.config import Settings
-from app.database import Banco
-from app.llm import LLMLangChain, criar_llm
+from fastapi.testclient import TestClient
 from tests.conftest import LLMFalso
+
+from app.agent.agent import AgenteSQL, Interpretacao
+from app.agent.llm import LLMLangChain, criar_llm
+from app.repository.database import Banco
 
 ROTA = "/api/v1/consultas"
 

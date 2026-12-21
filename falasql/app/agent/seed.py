@@ -1,4 +1,4 @@
-"""Cria o banco de demonstração. Uso: python -m app.seed [--recriar]"""
+"""Cria o banco de demonstração. Uso: python -m app.agent.seed [--recriar]"""
 
 import argparse
 import os

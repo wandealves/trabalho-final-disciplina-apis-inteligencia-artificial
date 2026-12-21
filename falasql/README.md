@@ -31,7 +31,7 @@ O banco de demonstração é criado na primeira inicialização. A documentaçã
 
 > Com Groq, a pergunta, o esquema e as linhas do resultado são enviados à Groq. Com Ollama, nada sai da máquina.
 
-## Docker
+## Com Docker
 
 Com o `.env` preenchido:
 
@@ -44,7 +44,7 @@ A API fica em <http://localhost:8001/docs>, acessível só desta máquina. Para 
 | Ação | Comando |
 |---|---|
 | Ver os logs | `docker compose logs -f` |
-| Recriar o banco com datas atuais | `docker compose exec falasql python -m app.seed --recriar` |
+| Recriar o banco com datas atuais | `docker compose exec falasql python -m app.agent.seed --recriar` |
 | Parar, mantendo o banco | `docker compose down` |
 | Parar e apagar o banco | `docker compose down -v` |
 
@@ -109,7 +109,7 @@ O validador garante que a consulta é segura, não que ela é correta. Confira o
 `clientes`, `produtos`, `filiais`, `pedidos` e `itens_pedido`: 30 clientes e 600 pedidos fictícios nos 12 meses anteriores à criação. Para trazer as datas até hoje:
 
 ```bash
-uv run python -m app.seed --recriar
+uv run python -m app.agent.seed --recriar
 ```
 
 ## Testes

@@ -1,10 +1,16 @@
 from datetime import date
 
 import pytest
-
-from app.agent import AgenteSQL, AvaliacaoQA, Interpretacao, _formatar, _periodos
 from app.errors import PerguntaNaoRespondivel, SQLNaoObtido
 from tests.conftest import LLMFalso
+
+from app.agent.agent import (
+    AgenteSQL,
+    AvaliacaoQA,
+    Interpretacao,
+    _formatar,
+    _periodos,
+)
 
 BOM = "SELECT nome FROM clientes ORDER BY cliente_id LIMIT 2"
 REPROVA = AvaliacaoQA(aprovada=False, problemas="limite errado")

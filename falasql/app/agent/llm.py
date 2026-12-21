@@ -6,11 +6,10 @@ from typing import Protocol, TypeVar
 
 import groq
 import httpx
-from langchain_core.language_models import BaseChatModel
-from pydantic import BaseModel
-
 from app.config import Settings
 from app.errors import ErroFalaSQL, ErroLLM, LLMNaoConfigurado, TempoExcedido
+from langchain_core.language_models import BaseChatModel
+from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 M = TypeVar("M", bound=BaseModel)

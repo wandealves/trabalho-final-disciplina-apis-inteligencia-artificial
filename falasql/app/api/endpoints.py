@@ -2,21 +2,21 @@
 
 from typing import Annotated
 
+from app.config import Settings
+from app.dependencies import obter_agente, obter_banco, obter_settings
+from app.errors import BancoIndisponivel
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
-from app.agent import AgenteSQL
-from app.config import Settings
-from app.database import Banco
-from app.dependencies import obter_agente, obter_banco, obter_settings
-from app.errors import BancoIndisponivel
-from app.schemas import (
+from app.agent.agent import AgenteSQL
+from app.model.schemas import (
     ConsultaRequest,
     ConsultaResponse,
     ErroResponse,
     EsquemaResponse,
     HealthResponse,
 )
+from app.repository.database import Banco
 
 router = APIRouter()
 

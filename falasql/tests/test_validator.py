@@ -1,7 +1,7 @@
 import pytest
-
 from app.errors import SQLInvalido
-from app.validator import extrair_sql, ignora_status, validar_sql
+
+from app.model.validator import extrair_sql, ignora_status, validar_sql
 
 TABELAS = {"clientes", "pedidos"}
 
