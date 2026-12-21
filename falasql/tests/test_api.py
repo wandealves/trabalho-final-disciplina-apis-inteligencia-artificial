@@ -2,7 +2,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import main
+from app import dependencies as deps, main
 from app.agent import AgenteSQL, Interpretacao
 from app.config import Settings
 from app.database import Banco
@@ -15,8 +15,8 @@ ROTA = "/api/v1/consultas"
 @pytest.fixture
 def cliente(banco):
     # Sem "with", o lifespan não roda e o banco real não é tocado.
-    main.app.dependency_overrides[main.obter_banco] = lambda: banco
-    main.app.dependency_overrides[main.obter_settings] = lambda: Settings(
+    main.app.dependency_overrides[deps.obter_banco] = lambda: banco
+    main.app.dependency_overrides[deps.obter_settings] = lambda: Settings(
         _env_file=None, llm_provider="groq", groq_api_key=""
     )
     yield TestClient(main.app)
@@ -24,7 +24,7 @@ def cliente(banco):
 
 
 def usar(llm, banco):
-    main.app.dependency_overrides[main.obter_agente] = lambda: AgenteSQL(llm, banco, 0)
+    main.app.dependency_overrides[deps.obter_agente] = lambda: AgenteSQL(llm, banco, 0)
 
 
 def test_consulta_ok(cliente, banco):
@@ -63,7 +63,7 @@ def test_falha_do_llm_nao_vaza_detalhes(cliente, banco, excecao, status):
 
 
 def test_sem_chave_groq_da_503(cliente):
-    main.app.dependency_overrides[main.obter_agente] = lambda: criar_llm(
+    main.app.dependency_overrides[deps.obter_agente] = lambda: criar_llm(
         Settings(_env_file=None, llm_provider="groq", groq_api_key="")
     )
     r = cliente.post(ROTA, json={"pergunta": "qualquer coisa"})
@@ -74,6 +74,6 @@ def test_esquema_e_health(cliente, tmp_path):
     assert len(cliente.get("/api/v1/esquema").json()["tabelas"]) == 5
     r = cliente.get("/health")
     assert r.status_code == 200 and r.json()["llm_configurado"] is False
-    main.app.dependency_overrides[main.obter_banco] = lambda: Banco(tmp_path / "nada.db")
+    main.app.dependency_overrides[deps.obter_banco] = lambda: Banco(tmp_path / "nada.db")
     assert cliente.get("/health").status_code == 503
     assert cliente.get("/api/v1/esquema").status_code == 503
