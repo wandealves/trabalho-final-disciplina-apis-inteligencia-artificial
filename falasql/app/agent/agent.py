@@ -9,13 +9,13 @@ import logging
 from datetime import date, timedelta
 from typing import Any, TypedDict
 
+from app.errors import PerguntaNaoRespondivel, SQLInvalido, SQLNaoObtido
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
-from app.database import Banco, Resultado
-from app.errors import PerguntaNaoRespondivel, SQLInvalido, SQLNaoObtido
-from app.llm import LLM
-from app.validator import extrair_sql, ignora_status, validar_sql
+from app.agent.llm import LLM
+from app.model.validator import extrair_sql, ignora_status, validar_sql
+from app.repository.database import Banco, Resultado
 
 logger = logging.getLogger(__name__)
 MAX_LINHAS_NO_PROMPT = 50

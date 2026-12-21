@@ -3,10 +3,9 @@
 import re
 
 import sqlglot
+from app.errors import SQLInvalido
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
-
-from app.errors import SQLInvalido
 
 _PROIBIDOS = (
     exp.Insert, exp.Update, exp.Delete, exp.Merge, exp.Create, exp.Drop, exp.Alter,

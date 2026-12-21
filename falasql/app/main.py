@@ -7,9 +7,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.dependencies import obter_settings
-from app.endpoints import router
 from app.errors import ErroFalaSQL
-from app.seed import criar_banco
+from app.agent.seed import criar_banco
+from app.api.endpoints import router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

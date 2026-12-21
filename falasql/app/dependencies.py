@@ -2,10 +2,10 @@
 
 from functools import lru_cache
 
-from app.agent import AgenteSQL
 from app.config import Settings
-from app.database import Banco
-from app.llm import criar_llm
+from app.agent.agent import AgenteSQL
+from app.agent.llm import criar_llm
+from app.repository.database import Banco
 
 
 @lru_cache

@@ -1,8 +1,8 @@
 import pytest
-
-from app.database import Banco
 from app.errors import BancoIndisponivel, SQLInvalido, TempoExcedido
-from app.seed import criar_banco
+
+from app.agent.seed import criar_banco
+from app.repository.database import Banco
 
 INFINITA = "WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM t) SELECT MAX(n) FROM t"
 
