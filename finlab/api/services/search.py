@@ -7,7 +7,7 @@ from services.embeddings import EmbeddingService
 
 
 class SearchService:
-    def __init__(self, qdrant_url: str, qdrant_api_key: str, collection_name: str):
+    def __init__(self, qdrant_url: str, qdrant_api_key: str | None, collection_name: str):
         self.qdrant = QdrantClient(url=qdrant_url, api_key=qdrant_api_key)
         self.collection_name = collection_name
         self.embedding_service = EmbeddingService()

@@ -8,8 +8,8 @@ class Settings(BaseSettings):
         extra="allow",
     )
 
-    qdrant_url: str
-    qdrant_api_key: str
+    qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: str | None = None
     collection_name: str = "financial"
     dense_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     sparse_model: str = "Qdrant/bm25"
