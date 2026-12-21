@@ -12,9 +12,9 @@ client = OpenAI(
 )
 
 
-def search_kb(query: str):
+def search_kb(query: str, ticker: str | None = None):
     response = requests.post(
-        "http://localhost:8000/search", json={"query": query, "limit": 3}
+        "http://localhost:8000/search", json={"query": query, "limit": 3, "ticker": ticker}
     )
     return response.json()
 
@@ -30,6 +30,10 @@ tools = [
                 "query": {
                     "type": "string",
                     "description": "A pergunta do usuário",
+                },
+                "ticker": {
+                    "type": "string",
+                    "description": "Símbolo da ação citada na pergunta (ex: AAPL, NVDA)",
                 },
             },
             "required": ["query"],

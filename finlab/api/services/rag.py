@@ -11,8 +11,8 @@ class RagService:
         self.search_service = search_service
         self.client = Groq(api_key=settings.groq_api_key)
 
-    def generate_answer(self, query: str, limit: int = 3):
-        search_results = self.search_service.search(query, limit)
+    def generate_answer(self, query: str, limit: int = 3, ticker: str | None = None):
+        search_results = self.search_service.search(query, limit, ticker)
         if not search_results.results:
             # Sem contexto, o modelo responderia por conta própria, sem base nos documentos.
             return RagResponse(query=query, answer=NO_RESULTS_ANSWER, metadata=[])

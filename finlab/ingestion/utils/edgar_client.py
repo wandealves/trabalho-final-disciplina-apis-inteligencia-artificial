@@ -1,5 +1,9 @@
 from typing import Dict
-from edgar import set_identity, Company
+from edgar import set_identity, Company, CompanyNotFoundError
+
+
+class FilingNotFound(Exception):
+    pass
 
 
 class EdgarClient:
@@ -10,8 +14,15 @@ class EdgarClient:
         set_identity(email)
 
     def fetch_filing_data(self, ticker: str, form_type: str) -> Dict[str, any]:
-        company = Company(ticker)
-        filing = company.get_filings(form=form_type).latest()
+        try:
+            company = Company(ticker)
+        except CompanyNotFoundError as error:
+            raise FilingNotFound(f"empresa '{ticker}' não encontrada na SEC.") from error
+
+        # amendments=False: um 10-K/A costuma trazer só parte dos itens.
+        filing = company.get_filings(form=form_type, amendments=False).latest()
+        if filing is None:
+            raise FilingNotFound(f"{ticker} não tem relatório {form_type} na SEC.")
 
         metadata = {
             "ticker": ticker,
@@ -26,9 +37,11 @@ class EdgarClient:
         for item_num in self.FORM_ITEMS[form_type]:
             item_key = f"Item {item_num}"
             try:
-                items[item_key] = filing_obj[item_key]
+                content = filing_obj[item_key]
             except (KeyError, IndexError):
                 continue
+            if content:
+                items[item_key] = content
 
         return {"metadata": metadata, "items": items}
 

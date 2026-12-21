@@ -17,4 +17,4 @@ rag_service = RagService(search_service=search_service)
 
 @router.post("/rag", response_model=RagResponse)
 def rag(request: RagRequest):
-    return rag_service.generate_answer(request.query, request.limit)
+    return rag_service.generate_answer(request.query, request.limit, request.ticker)

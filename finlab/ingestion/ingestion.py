@@ -1,64 +1,49 @@
+"""Indexa os relatórios 10-K e 10-Q mais recentes. Uso: python ingestion/ingestion.py AAPL MSFT NVDA"""
+
+import argparse
 import os
-import uuid
+import sys
 
 from dotenv import load_dotenv
-from fastembed import TextEmbedding, SparseTextEmbedding, LateInteractionTextEmbedding
-from qdrant_client import QdrantClient, models
+from utils.edgar_client import EdgarClient, FilingNotFound
+from utils.indexer import index_chunks
 from utils.semantic_chunker import SemanticChunker
-from utils.edgar_client import EdgarClient
 
 load_dotenv()
 
-DENSE_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-SPARSE_MODEL = "Qdrant/bm25"
-COLBERT_MODEL = "colbert-ir/colbertv2.0"
-COLLECTION_NAME = "financial"
-EMAIL = EMAIL = os.getenv("EDGAR_EMAIL")
+EMAIL = os.getenv("EDGAR_EMAIL")
 MAX_TOKENS = 300
+FORM_TYPES = ["10-K", "10-Q"]
 
-qdrant = QdrantClient(
-    url=os.getenv("QDRANT_URL", "http://localhost:6333"),
-    api_key=os.getenv("QDRANT_API_KEY") or None,
-)
+parser = argparse.ArgumentParser(description="Indexa os relatórios 10-K e 10-Q mais recentes da SEC.")
+parser.add_argument("tickers", nargs="+", type=str.upper, metavar="TICKER", help="ex.: AAPL MSFT NVDA")
+tickers = list(dict.fromkeys(parser.parse_args().tickers))
+
+if not EMAIL:
+    sys.exit("Defina EDGAR_EMAIL no .env da pasta finlab/ (a SEC exige um e-mail de contato).")
 
 edgar = EdgarClient(email=EMAIL)
 
-data_10k = edgar.fetch_filing_data("AAPL", "10-K")
-text_10k = edgar.get_combined_text(data_10k)
+filings = []
+for ticker in tickers:
+    for form_type in FORM_TYPES:
+        try:
+            data = edgar.fetch_filing_data(ticker, form_type)
+        except FilingNotFound as error:
+            print(f"Aviso: {error}")
+            continue
+        filings.append((data, edgar.get_combined_text(data)))
 
-data_10q = edgar.fetch_filing_data("AAPL", "10-Q")
-text_10q = edgar.get_combined_text(data_10q)
+if not filings:
+    sys.exit("Nenhum relatório encontrado.")
 
 chunker = SemanticChunker(max_tokens=MAX_TOKENS)
 
 all_chunks = []
-for data, text in [(data_10k, text_10k), (data_10q, text_10q)]:
+for data, text in filings:
     chunks = chunker.create_chunks(text)
+    print(f"{data['metadata']['ticker']} {data['metadata']['form_type']}: {len(chunks)} trechos")
     for chunk in chunks:
         all_chunks.append({"text": chunk, "metadata": data["metadata"]})
 
-dense_model = TextEmbedding(DENSE_MODEL)
-sparse_model = SparseTextEmbedding(SPARSE_MODEL)
-colbert_model = LateInteractionTextEmbedding(COLBERT_MODEL)
-
-points = []
-for chunk_data in all_chunks:
-    chunk = chunk_data["text"]
-    metadata = chunk_data["metadata"]
-
-    dense_embedding = list(dense_model.passage_embed([chunk]))[0].tolist()
-    sparse_embedding = list(sparse_model.passage_embed([chunk]))[0].as_object()
-    colbert_embedding = list(colbert_model.passage_embed([chunk]))[0].tolist()
-
-    point = models.PointStruct(
-        id=str(uuid.uuid4()),
-        vector={
-            "dense": dense_embedding,
-            "sparse": sparse_embedding,
-            "colbert": colbert_embedding,
-        },
-        payload={"text": chunk, "metadata": metadata},
-    )
-    points.append(point)
-
-qdrant.upload_points(collection_name=COLLECTION_NAME, points=points, batch_size=5)
+print(f"{index_chunks(all_chunks)} trechos indexados.")
