@@ -1,10 +1,11 @@
-"""Indexa arquivos próprios de ingestion/documentos/<TICKER>/.
+"""Indexa arquivos próprios de ingestion/documentos/: <TICKER>/arquivo.pdf ou <TICKER>.pdf.
 
-Uso: python ingestion/ingestion_arquivos.py [TICKER ...]   (sem ticker: todas as pastas)
+Uso: python ingestion/ingestion_arquivos.py [TICKER ...]   (sem ticker: todas as empresas)
 """
 
 import argparse
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -48,19 +49,25 @@ def file_chunks(path: Path, ticker: str) -> list[dict]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Indexa arquivos de ingestion/documentos/<TICKER>/.")
-    parser.add_argument("tickers", nargs="*", type=str.upper, metavar="TICKER", help="padrão: todas as pastas")
+    parser = argparse.ArgumentParser(description="Indexa arquivos de ingestion/documentos/.")
+    parser.add_argument("tickers", nargs="*", type=str.upper, metavar="TICKER", help="padrão: todas as empresas")
     requested = set(parser.parse_args().tickers)
 
-    folders = {p.name.upper(): p for p in sorted(DOCS_DIR.iterdir()) if p.is_dir()}
-    for ticker in sorted(requested - folders.keys()):
-        print(f"Aviso: a pasta {DOCS_DIR / ticker} não existe.")
+    # O ticker é o nome da subpasta ou, em arquivos soltos, o nome do arquivo sem extensão.
+    documents = defaultdict(list)
+    for entry in sorted(DOCS_DIR.iterdir()):
+        if entry.is_dir():
+            documents[entry.name.upper()] += sorted(p for p in entry.rglob("*") if p.is_file())
+        elif not entry.name.startswith("."):
+            documents[entry.stem.upper()].append(entry)
+    for ticker in sorted(requested - documents.keys()):
+        print(f"Aviso: nenhum documento de {ticker} em {DOCS_DIR}.")
 
     chunks = []
-    for ticker, folder in folders.items():
+    for ticker, paths in documents.items():
         if requested and ticker not in requested:
             continue
-        for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+        for path in paths:
             if path.suffix.lower() not in EXTENSIONS:
                 print(f"Aviso: {path.name} ignorado (formato não suportado).")
                 continue
@@ -75,7 +82,7 @@ def main() -> None:
             chunks.extend(found)
 
     if not chunks:
-        sys.exit(f"Nenhum documento para indexar. Coloque arquivos em {DOCS_DIR}/<TICKER>/.")
+        sys.exit(f"Nenhum documento para indexar. Coloque arquivos em {DOCS_DIR}, como MSFT.md ou MSFT/relatorio.pdf.")
     print(f"{index_chunks(chunks)} trechos indexados.")
 
 

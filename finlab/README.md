@@ -25,20 +25,21 @@ Os dados ficam no volume `qdrant_dados`. `docker compose down` os mantém; `dock
 
 ## Documentos próprios
 
-Coloque os arquivos `.pdf`, `.md` ou `.txt` em uma pasta com o ticker da empresa:
+Coloque os arquivos `.pdf`, `.md` ou `.txt` em uma pasta com o ticker da empresa, ou direto em `documentos/` com o ticker como nome do arquivo:
 
 ```
 ingestion/documentos/
+├── MSFT.md
 └── PETR4/
     └── relatorio-2025.pdf
 ```
 
 ```bash
 uv run python ingestion/ingestion_arquivos.py PETR4     # uma ou mais empresas
-uv run python ingestion/ingestion_arquivos.py           # todas as pastas
+uv run python ingestion/ingestion_arquivos.py           # todas as empresas
 ```
 
-Rodar de novo deixa os documentos indexados da empresa iguais aos da pasta, sem afetar os relatórios da SEC. Para atualizar, troque os arquivos e rode outra vez. PDFs digitalizados (só imagem) são ignorados, com aviso. A pasta `documentos/` fica fora do Git.
+Rodar de novo deixa os documentos indexados da empresa iguais aos da pasta, sem afetar os relatórios da SEC. Para atualizar, troque os arquivos e rode outra vez. PDFs digitalizados (só imagem) são ignorados, com aviso.
 
 Os modelos de embedding foram treinados principalmente em inglês; em documentos em português, a busca tende a ser menos precisa.
 
