@@ -27,6 +27,13 @@ def extrair_sql(texto: str) -> str:
     return texto.strip().rstrip(";").strip()
 
 
+def ignora_status(sql: str) -> bool:
+    """Diz se a consulta lê pedidos sem considerar o status (e, portanto, inclui cancelados)."""
+    raiz = sqlglot.parse_one(sql, dialect="sqlite")
+    usa_pedidos = any(t.name.lower() == "pedidos" for t in raiz.find_all(exp.Table))
+    return usa_pedidos and not any(c.name.lower() == "status" for c in raiz.find_all(exp.Column))
+
+
 def validar_sql(sql: str, tabelas: set[str]) -> list[str]:
     """Garante uma única consulta de leitura sobre tabelas conhecidas; devolve as usadas."""
     if not sql:

@@ -1,7 +1,7 @@
 import pytest
 
 from app.errors import SQLInvalido
-from app.validator import extrair_sql, validar_sql
+from app.validator import extrair_sql, ignora_status, validar_sql
 
 TABELAS = {"clientes", "pedidos"}
 
@@ -51,3 +51,13 @@ def test_aceita_leitura(sql, usadas):
 def test_recusa(sql):
     with pytest.raises(SQLInvalido):
         validar_sql(sql, TABELAS)
+
+
+@pytest.mark.parametrize("sql,esperado", [
+    ("SELECT COUNT(*) FROM pedidos", True),
+    ("SELECT COUNT(*) FROM pedidos p WHERE p.status != 'cancelado'", False),
+    ("SELECT status, COUNT(*) FROM pedidos GROUP BY status", False),
+    ("SELECT * FROM clientes", False),
+])
+def test_ignora_status(sql, esperado):
+    assert ignora_status(sql) is esperado
