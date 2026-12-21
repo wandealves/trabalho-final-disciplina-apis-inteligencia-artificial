@@ -43,35 +43,34 @@ Os modelos de embedding foram treinados principalmente em inglês; em documentos
 
 ## APIs
 
-As duas rotas fazem a mesma busca nos documentos. A diferença está no que devolvem: /search retorna os trechos encontrados, e /rag usa esses trechos para que um LLM da Groq escreva uma resposta.
+As duas rotas fazem a mesma busca nos documentos. A diferença está no que devolvem: `/search` retorna os trechos encontrados, e `/rag` usa esses trechos para que um LLM da Groq escreva uma resposta.
 
-Entrada (igual nas duas)
+### Entrada (igual nas duas)
 
-Ambas são POST e recebem este JSON:
+Ambas são `POST` e recebem este JSON:
 
+```json
 {
   "query": "What are the main risks for Apple?",
   "limit": 3,
   "ticker": "AAPL"
 }
+```
 
-┌────────┬────────────────┬──────────────────────────────────────────────────────────┐
-│ Campo  │  Obrigatório   │                          Função                          │
-├────────┼────────────────┼──────────────────────────────────────────────────────────┤
-│ query  │ sim            │ Pergunta em linguagem natural                            │
-├────────┼────────────────┼──────────────────────────────────────────────────────────┤
-│ limit  │ não (padrão 3) │ Quantidade máxima de trechos                             │
-├────────┼────────────────┼──────────────────────────────────────────────────────────┤
-│ ticker │ não            │ Restringe a busca a uma empresa; sem ele, busca em todas │
-└────────┴────────────────┴──────────────────────────────────────────────────────────┘
+| Campo | Obrigatório | Função |
+|---|---|---|
+| `query` | sim | Pergunta em linguagem natural |
+| `limit` | não (padrão 3) | Quantidade máxima de trechos |
+| `ticker` | não | Restringe a busca a uma empresa; sem ele, busca em todas |
 
-**/search**: encontra os trechos
+### `/search`: encontra os trechos
 
 1. Converte a pergunta em três representações: densa (significado), esparsa BM25 (palavras-chave) e ColBERT (comparação detalhada, termo a termo).
 2. Busca no Qdrant até 20 trechos por significado e até 20 por palavras-chave.
 3. Combina as duas listas com o método RRF e mantém os 15 melhores.
-4. Reordena com o ColBERT e devolve os limit primeiros.
+4. Reordena com o ColBERT e devolve os `limit` primeiros.
 
+```json
 {
   "results": [
     {
@@ -81,14 +80,16 @@ Ambas são POST e recebem este JSON:
     }
   ]
 }
+```
 
-**/rag**: responde à pergunta
+### `/rag`: responde à pergunta
 
-1. Executa a mesma busca do /search.
+1. Executa a mesma busca do `/search`.
 2. Junta os trechos encontrados em um contexto.
-3. Envia o contexto e a pergunta ao modelo openai/gpt-oss-20b na Groq, com temperatura 0 para reduzir a variação das respostas.
+3. Envia o contexto e a pergunta ao modelo `openai/gpt-oss-20b` na Groq, com temperatura 0 para reduzir a variação das respostas.
 4. Devolve a resposta e os metadados dos trechos usados.
 
+```json
 {
   "query": "What are the main risks for Apple?",
   "answer": "The main risks include...",
@@ -96,24 +97,21 @@ Ambas são POST e recebem este JSON:
     { "ticker": "AAPL", "form_type": "10-K", "score": 1.0 }
   ]
 }
+```
 
-O metadata mostra de quais documentos a resposta saiu, mas não traz o texto dos trechos. Para ver o texto, use o /search com a mesma pergunta.
+O `metadata` mostra de quais documentos a resposta saiu, mas não traz o texto dos trechos. Para ver o texto, use o `/search` com a mesma pergunta.
 
-Comparação
+### Comparação
 
-┌───────────────────────┬───────────────────────────────────┬──────────────────────────────────────────────┐
-│                       │              /search              │                     /rag                     │
-├───────────────────────┼───────────────────────────────────┼──────────────────────────────────────────────┤
-│ Devolve               │ Trechos originais                 │ Resposta redigida                            │
-├───────────────────────┼───────────────────────────────────┼──────────────────────────────────────────────┤
-│ Usa a Groq            │ Não                               │ Sim                                          │
-├───────────────────────┼───────────────────────────────────┼──────────────────────────────────────────────┤
-│ Envia dados para fora │ Não                               │ Sim, a pergunta e os trechos vão para a Groq │
-├───────────────────────┼───────────────────────────────────┼──────────────────────────────────────────────┤
-│ Sem resultados        │ "results": []                     │ Mensagem fixa, sem chamar a Groq             │
-├───────────────────────┼───────────────────────────────────┼──────────────────────────────────────────────┤
-│ Indicado para         │ Conferir fontes e avaliar a busca │ Entregar a resposta ao usuário               │
-└───────────────────────┴───────────────────────────────────┴──────────────────────────────────────────────┘
+| | `/search` | `/rag` |
+|---|---|---|
+| Devolve | Trechos originais | Resposta redigida |
+| Usa a Groq | Não | Sim |
+| Envia dados para fora | Não | Sim, a pergunta e os trechos vão para a Groq |
+| Sem resultados | `"results": []` | Mensagem fixa, sem chamar a Groq |
+| Indicado para | Conferir fontes e avaliar a busca | Entregar a resposta ao usuário |
+
+### Exemplo
 
 Em `/search` e `/rag`, o campo opcional `ticker` restringe a busca a uma empresa:
 
