@@ -4,18 +4,45 @@ O FinLab é um serviço de RAG (Retrieval-Augmented Generation) para consultar, 
 
 ## Como executar
 
-Requer [uv](https://docs.astral.sh/uv/) e Docker. Rode tudo dentro da pasta `finlab/`:
+Rode tudo dentro da pasta `finlab/`. Antes de começar, crie o `.env` e preencha `GROQ_API_KEY` (e `EDGAR_EMAIL`, se for baixar relatórios da SEC):
 
 ```bash
-cp api/.env.example .env                                # preencha GROQ_API_KEY e EDGAR_EMAIL
-docker compose up -d                                    # Qdrant em http://localhost:6333
-uv sync --group ingestion
-uv run python ingestion/create_collection.py            # só na primeira vez
-uv run python ingestion/ingestion.py AAPL MSFT          # baixa e indexa os relatórios
-uv run uvicorn main:app --app-dir api --port 8000
+cp api/.env.example .env
 ```
 
-A documentação da API fica em <http://localhost:8000/docs> e o painel do Qdrant em <http://localhost:6333/dashboard>.
+### Com Docker
+
+```bash
+docker compose up -d --build
+docker compose logs -f ingestao    # acompanha a ingestão
+```
+
+| Serviço | Função |
+|---|---|
+| `qdrant` | Banco vetorial, em <http://localhost:6333/dashboard> |
+| `api` | API, em <http://localhost:8000/docs>; cria a collection, se não existir |
+| `ingestao` | Indexa todos os arquivos de `ingestion/documentos/` e termina |
+
+A primeira subida é demorada: baixa os modelos de embedding (cerca de 500 MB) e indexa todos os documentos, o que pode levar vários minutos. A API já responde durante a ingestão, com as empresas indexadas até o momento.
+
+A ingestão roda a cada `docker compose up`, mas só reprocessa as empresas cujos documentos mudaram. Para indexar um arquivo novo, coloque-o na pasta e rode `docker compose up -d` de novo.
+
+Se a porta 8000 estiver ocupada, defina outra: `FINLAB_PORTA=8002 docker compose up -d`.
+
+Os relatórios da SEC não são baixados no contêiner. Para incluí-los, rode `ingestion.py` na sua máquina, como abaixo; ele grava no mesmo Qdrant.
+
+### Sem Docker para a API
+
+Requer [uv](https://docs.astral.sh/uv/). Só o Qdrant roda em contêiner:
+
+```bash
+docker compose up -d qdrant                             # Qdrant em http://localhost:6333
+uv sync --group ingestion
+uv run python ingestion/create_collection.py            # cria a collection, se não existir
+uv run python ingestion/ingestion.py AAPL MSFT          # baixa e indexa os relatórios da SEC
+uv run python ingestion/ingestion_arquivos.py           # indexa os arquivos próprios
+uv run uvicorn main:app --app-dir api --port 8000
+```
 
 Os dados ficam no volume `qdrant_dados`. `docker compose down` os mantém; `docker compose down -v` os apaga.
 

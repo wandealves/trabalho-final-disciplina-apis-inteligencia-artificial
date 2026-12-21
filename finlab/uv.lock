@@ -474,6 +474,9 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+arquivos = [
+    { name = "pypdf" },
+]
 ingestion = [
     { name = "edgartools" },
     { name = "hdbscan" },
@@ -498,6 +501,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+arquivos = [{ name = "pypdf", specifier = ">=7.4.2" }]
 ingestion = [
     { name = "edgartools", specifier = ">=6.7.0" },
     { name = "hdbscan", specifier = ">=0.8.44" },

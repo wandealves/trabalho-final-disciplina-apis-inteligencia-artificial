@@ -6,7 +6,49 @@ services:
       - "127.0.0.1:6333:6333"
     volumes:
       - qdrant_dados:/qdrant/storage
+    healthcheck:
+      # A imagem do Qdrant não tem curl.
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/6333"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
     restart: unless-stopped
+
+  api:
+    build: .
+    image: finlab
+    env_file: .env
+    environment:
+      # Dentro do contêiner, "localhost" não é o Qdrant.
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      # Só nesta máquina: a API não tem autenticação.
+      - "127.0.0.1:${FINLAB_PORTA:-8000}:8000"
+    volumes:
+      - modelos:/modelos
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Roda a cada "docker compose up", indexa ingestion/documentos/ e termina.
+  ingestao:
+    image: finlab
+    pull_policy: never
+    command: ["python", "ingestion/ingestion_arquivos.py"]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    healthcheck:
+      disable: true
+    volumes:
+      - modelos:/modelos
+      - ./ingestion/documentos:/app/ingestion/documentos:ro
+    depends_on:
+      # A API cria a collection e baixa os modelos antes de ficar pronta.
+      api:
+        condition: service_healthy
+    restart: "no"
 
 volumes:
   qdrant_dados:
+  modelos:

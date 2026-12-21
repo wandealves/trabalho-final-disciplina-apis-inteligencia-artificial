@@ -17,10 +17,11 @@ dependencies = [
 ]
 
 [dependency-groups]
+arquivos = ["pypdf>=7.4.2"]
 ingestion = [
+    { include-group = "arquivos" },
     "edgartools>=6.7.0",
     "hdbscan>=0.8.44",
-    "pypdf>=7.4.2",
     "sentence-transformers>=6.3.0",
     "torch>=2.16.0",
     "transformers>=5.24.1",
