@@ -1,0 +1,20 @@
+services:
+  falasql:
+    build: .
+    image: falasql
+    env_file: .env
+    environment:
+      DATABASE_PATH: /data/falasql.db
+      # Dentro do contêiner, "localhost" não é a sua máquina.
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL_DOCKER:-http://host.docker.internal:11434}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      # Só nesta máquina: a API não tem autenticação.
+      - "127.0.0.1:${FALASQL_PORTA:-8001}:8000"
+    volumes:
+      - dados:/data
+    restart: unless-stopped
+
+volumes:
+  dados:
