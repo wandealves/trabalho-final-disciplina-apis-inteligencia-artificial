@@ -70,3 +70,13 @@ def test_periodos():
     assert "este mês: BETWEEN '2026-03-01' AND '2026-03-31'" in texto
     assert "mês passado: BETWEEN '2026-02-01' AND '2026-02-28'" in texto
     assert "ano passado: BETWEEN '2025-01-01' AND '2025-12-31'" in texto
+
+
+def test_exige_filtro_de_cancelados(banco):
+    sem_filtro = "SELECT COUNT(*) FROM pedidos"
+    llm = LLMFalso([sem_filtro, sem_filtro + " WHERE status != 'cancelado'"])
+    saida = AgenteSQL(llm, banco).responder("quantos pedidos?")
+    assert saida["revisoes"] == 1 and saida["linhas"][0][0] < 600
+
+    saida = AgenteSQL(LLMFalso([sem_filtro]), banco).responder("quantos pedidos, incluindo cancelados?")
+    assert saida["revisoes"] == 0 and saida["linhas"] == [[600]]
