@@ -2,7 +2,7 @@
 
 Serviço 1 do trabalho final: **Text-to-SQL**. Você pergunta em português; o agente gera a consulta SQL, valida, executa no banco e explica o resultado.
 
-Feito com LangGraph e FastAPI, a partir do notebook [`main_groq.ipynb`](../lang_graph_texto_para_query-main/main_groq.ipynb).
+Feito com LangGraph e FastAPI, a partir do notebook `main_groq.ipynb` do projeto `lang_graph_texto_para_query`, que tem como referência a [Scoras Academy](https://github.com/Scoras-Academy).
 
 ## Como executar
 
