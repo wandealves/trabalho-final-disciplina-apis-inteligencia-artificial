@@ -1,0 +1,12 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    ports:
+      # Só nesta máquina: o Qdrant local roda sem chave de acesso.
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_dados:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  qdrant_dados:

@@ -17,8 +17,8 @@ EMAIL = EMAIL = os.getenv("EDGAR_EMAIL")
 MAX_TOKENS = 300
 
 qdrant = QdrantClient(
-    url=os.getenv("QDRANT_URL"),
-    api_key=os.getenv("QDRANT_API_KEY"),
+    url=os.getenv("QDRANT_URL", "http://localhost:6333"),
+    api_key=os.getenv("QDRANT_API_KEY") or None,
 )
 
 edgar = EdgarClient(email=EMAIL)
