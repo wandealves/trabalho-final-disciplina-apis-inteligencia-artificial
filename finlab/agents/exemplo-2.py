@@ -18,7 +18,7 @@ class CalendarEvent(BaseModel):
 
 
 response = client.responses.parse(
-    model="meta-llama/llama-4-scout-17b-16e-instruct",
+    model="openai/gpt-oss-120b",
     input="extraia informações do evento: Daniel e Alberto estão organizando um evento de tecnologia no dia 15 de julho de 2024, às 19h, no auditório da empresa.O evento contará com palestras sobre inteligência artificial e networking entre os participantes.O objetivo é promover a troca de conhecimentos e experiências na área de tecnologia.",
     text_format=CalendarEvent,
 )

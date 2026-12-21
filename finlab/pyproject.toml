@@ -15,3 +15,21 @@ dependencies = [
     "uvicorn>=0.58.0",
     "yfinance>=1.9.0",
 ]
+
+[dependency-groups]
+ingestion = [
+    "edgartools>=6.7.0",
+    "hdbscan>=0.8.44",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.16.0",
+    "transformers>=5.24.1",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+# Só CPU: suficiente para o MiniLM e evita baixar as bibliotecas CUDA.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

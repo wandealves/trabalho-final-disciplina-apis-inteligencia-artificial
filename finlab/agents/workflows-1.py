@@ -12,7 +12,7 @@ load_dotenv()
 client = OpenAI(
     api_key=os.getenv("GROQ_API_KEY"), base_url="https://api.groq.com/openai/v1"
 )
-modelo = "meta-llama/llama-4-scout-17b-16e-instruct"
+modelo = "openai/gpt-oss-120b"
 
 
 class ExtracaoEvento(BaseModel):
