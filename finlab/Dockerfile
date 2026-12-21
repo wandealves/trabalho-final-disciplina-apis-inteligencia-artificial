@@ -20,5 +20,5 @@ VOLUME /modelos
 EXPOSE 8000
 # A primeira inicialização baixa os modelos de embedding, por isso o start-period longo.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15m --start-interval=5s --retries=3 \
-    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=4)"]
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=4)"]
 CMD ["sh", "-c", "python ingestion/create_collection.py && exec uvicorn main:app --app-dir api --host 0.0.0.0 --port 8000"]
